@@ -63,6 +63,13 @@
         "name": "Wired clients",
         "unit_of_measurement": "clients"
       },
+      "clients_weak": {
+        "name": "Weak Wi-Fi clients",
+        "unit_of_measurement": "clients"
+      },
+      "weakest_signal": {
+        "name": "Weakest Wi-Fi signal"
+      },
       "ip": {
         "name": "IP address"
       },

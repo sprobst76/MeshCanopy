@@ -3,14 +3,18 @@
 English | [Deutsch](README.de.md)
 
 **Local, read-only Home Assistant integration for mesh Wi-Fi systems, currently Tenda Nova**
-Version 0.3.0 (2027-01-01), [changes](CHANGELOG.md)
+Version 0.4.0 (2027-01-01), [changes](CHANGELOG.md)
 
 Reads the state of the mesh over your home network. No cloud, no write commands to the router.
 
 - One device per mesh node: online state, number of clients (total, Wi-Fi, wired), IP address and 5 GHz
   radio reach to the neighboring nodes. Firmware as an additional sensor, disabled by default.
+- Weak spots: weak Wi-Fi clients and weakest signal per node, see [find weak spots](docs/en/weak-spots_v0.4.0.md).
 - Automation blueprint that reports an offline node, starter dashboard, diagnostics download without
   token, addresses and names.
+
+![Demo dashboard with invented data](docs/images/dashboard.png)
+*Demo with a simulated router and invented names.*
 
 ## Supported devices and test status
 
@@ -20,6 +24,7 @@ hardware.
 | What | Status |
 |---|---|
 | Automated tests | Home Assistant 2026.10.4 and a simulated router |
+| Version 0.4.0 on a real MW12, firmware V1.0.0.44(13433) | Command line tool only (`clients`); new sensors not yet run in a real Home Assistant |
 | Version 0.3.0 on a real MW12, firmware V1.0.0.44(13433) | Command line tool only (`hello`, `probe`) |
 | Version 0.3.0 in a real Home Assistant (2026.12.4) with a real MW12 | Installed with HACS: setup, sensors, reconfiguration and diagnostics worked. Blueprint and long-term operation not tested |
 | Version 0.1.0 in a real Home Assistant (2026.12.4) with a real MW12 | Worked |

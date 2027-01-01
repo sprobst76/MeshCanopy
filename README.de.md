@@ -3,7 +3,7 @@
 [English](README.md) | Deutsch
 
 **Lokale, nur lesende Home-Assistant-Integration für Mesh-WLAN-Systeme, derzeit Tenda Nova**
-Version 0.3.0 (2027-01-01), [Änderungen](CHANGELOG.md) (englisch)
+Version 0.4.0 (2027-01-01), [Änderungen](CHANGELOG.md) (englisch)
 
 Liest den Zustand des Mesh im Heimnetz aus. Keine Cloud, keine Schreibbefehle an den Router.
 
@@ -11,6 +11,9 @@ Liest den Zustand des Mesh im Heimnetz aus. Keine Cloud, keine Schreibbefehle an
   5-GHz-Funkreichweite zu den Nachbarknoten. Firmware als zusätzlicher Sensor, standardmäßig deaktiviert.
 - Automations-Blueprint, der einen ausgefallenen Knoten meldet, Start-Dashboard, Diagnose-Download ohne
   Token, Adressen und Namen.
+
+![Demo-Dashboard mit erfundenen Daten](docs/images/dashboard.png)
+*Demo mit simuliertem Router und erfundenen Namen.*
 
 ## Unterstützte Geräte und Prüfstand
 
@@ -20,6 +23,7 @@ Hardware hat.
 | Was | Stand |
 |---|---|
 | Automatische Tests | Home Assistant 2026.10.4 und ein simulierter Router |
+| Version 0.4.0 an einem echten MW12, Firmware V1.0.0.44(13433) | Nur das Kommandozeilenwerkzeug (`clients`); neue Sensoren noch nicht in einem echten Home Assistant gelaufen |
 | Version 0.3.0 an einem echten MW12, Firmware V1.0.0.44(13433) | Nur das Kommandozeilenwerkzeug (`hello`, `probe`) |
 | Version 0.3.0 in einem echten Home Assistant (2026.12.4) mit einem echten MW12 | Per HACS installiert: Einrichtung, Sensoren, Neukonfiguration und Diagnose funktionierten. Blueprint und Dauerbetrieb nicht geprüft |
 | Version 0.1.0 in einem echten Home Assistant (2026.12.4) mit einem echten MW12 | Funktionierte |
@@ -29,6 +33,8 @@ Hardware hat.
 > Tenda und Nova sind Marken ihrer Inhaber und dienen hier nur zur Bezeichnung der Geräte. Das
 > Protokoll ist nicht offiziell dokumentiert und kann sich mit jeder Firmware ändern. Nutzung auf eigene
 > Gefahr.
+
+Neu: schwache WLAN-Geräte und schwächstes Signal je Knoten, siehe [Schwachstellen finden](docs/de/weak-spots_v0.4.0.md).
 
 ## Sicherheit zuerst
 

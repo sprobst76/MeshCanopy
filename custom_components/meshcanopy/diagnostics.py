@@ -13,6 +13,7 @@ from homeassistant.loader import async_get_integration
 
 from .const import CONF_DRIVER, DOMAIN
 from .coordinator import MeshConfigEntry, MeshCoordinator
+from .sensor import weak_clients, weakest_signal
 
 
 async def async_get_config_entry_diagnostics(
@@ -41,6 +42,8 @@ async def async_get_config_entry_diagnostics(
                 "clients": node.clients,
                 "clients_wifi": node.clients_wifi,
                 "clients_wired": node.clients_wired,
+                "clients_weak": weak_clients(node),
+                "weakest_signal": weakest_signal(node),
             }
             for node in nodes.values()
         ],

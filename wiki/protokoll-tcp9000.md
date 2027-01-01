@@ -34,6 +34,7 @@ Status: `0` ok, `-1` rejected, `18` login required (documented).
 - **HostList, per entry:** 1 IP, 2 MAC, 3 connection (0 wired, 1 = 2.4 GHz, 2 = 5 GHz), 4 serial number of the
   node, 5 seconds since login, 9 RSSI (Wi-Fi only), 10 host name. Documented on the Mesh5; fields 3 and 9
   plausible on the MW12.
+- **Field 9 (observed):** present on all Wi-Fi entries and no wired ones on an MW12, V1.0.0.44(13433). Who measures it and how often it changes is unconfirmed.
 - **Field 6 (observed):** not a plain online flag.
 - **HostList ≠ active clients (observed):** It also contains mesh nodes and unreachable devices. Wired
   devices can be assigned to the wrong node.

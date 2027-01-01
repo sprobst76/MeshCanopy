@@ -34,6 +34,12 @@ views:
           - type: tile
             entity: sensor.knoten_1_ip_adresse
             name: IP-Adresse
+          - type: tile
+            entity: sensor.knoten_1_schwache_wlan_clients
+            name: Schwache Clients
+          - type: tile
+            entity: sensor.knoten_1_schwachstes_wlan_signal
+            name: Schwächstes Signal
 
       # Diesen Abschnitt für jeden weiteren Knoten kopieren.
       - type: grid
@@ -56,6 +62,12 @@ views:
           - type: tile
             entity: sensor.knoten_2_ip_adresse
             name: IP-Adresse
+          - type: tile
+            entity: sensor.knoten_2_schwache_wlan_clients
+            name: Schwache Clients
+          - type: tile
+            entity: sensor.knoten_2_schwachstes_wlan_signal
+            name: Schwächstes Signal
 
       - type: grid
         cards:
@@ -77,6 +89,16 @@ views:
               - entity: sensor.knoten_1_clients
                 name: Knoten 1
               - entity: sensor.knoten_2_clients
+                name: Knoten 2
+          # Schwächstes Signal aller Knoten. Schwach heißt -75 dBm oder niedriger (Faustregel).
+          # Für jeden weiteren Knoten eine Entität ergänzen.
+          - type: history-graph
+            title: Schwächstes Signal
+            hours_to_show: 24
+            entities:
+              - entity: sensor.knoten_1_schwachstes_wlan_signal
+                name: Knoten 1
+              - entity: sensor.knoten_2_schwachstes_wlan_signal
                 name: Knoten 2
           # Nur für Knotenpaare, die der Router als Nachbarn meldet.
           - type: history-graph

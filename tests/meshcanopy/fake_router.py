@@ -36,6 +36,18 @@ def field(number: int, value: int | bytes | str) -> bytes:
     return varint(number << 3 | 2) + varint(len(value)) + value
 
 
+def host(
+    serial: str,
+    connection: int = 0,
+    signal: int | None = None,
+    name: str | None = None,
+    ip: str | None = None,
+) -> bytes:
+    """Encode one HostList entry of the node with this serial number."""
+    data = [(1, ip), (3, connection or None), (4, serial), (9, signal), (10, name)]
+    return field(1, b"".join(field(n, v) for n, v in data if v is not None))
+
+
 @dataclass
 class FakeNode:
     """One mesh node."""

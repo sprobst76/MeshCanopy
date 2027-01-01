@@ -9,7 +9,7 @@ import subprocess
 import sys
 from unittest.mock import patch
 
-from fake_router import BAD_TOKEN, GOOD_TOKEN, FakeNode, FakeRouter
+from fake_router import BAD_TOKEN, GOOD_TOKEN, FakeNode, FakeRouter, host
 import pytest
 import tenda_probe
 
@@ -119,7 +119,84 @@ def test_tokens_are_only_sent_to_local_addresses(
     connect.assert_not_called()
 
 
-@pytest.mark.parametrize("action", ["hello", "probe"])
+def run_clients(
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    *options: str,
+) -> str:
+    """Run `clients` like the command line does and return its output."""
+    monkeypatch.setenv(tenda_probe.ENV_KEY, GOOD_TOKEN)
+    argv = ["tenda_probe.py", "clients", HOST, *options]
+    monkeypatch.setattr(sys, "argv", argv)
+    assert tenda_probe.main() == 0
+    return capsys.readouterr().out
+
+
+DEVICES = [
+    host("SECRET-MAIN", 2, -50, "Laptop", "192.0.2.20"),
+    host("SECRET-WEST", 1, None, "Plug", "192.0.2.21"),
+    host("SECRET-SOUTH", 1, -81, "\x1b[2JCamera\r\n", "192.0.2.22"),
+    host("SECRET-WEST", 2, -67, ip="192.0.2.23"),
+    host("SECRET-WEST", 1, 0),
+]
+
+
+def test_clients_lists_weakest_first(
+    cli_router: FakeRouter,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    cli_router.extra_hosts = DEVICES
+    text = run_clients(monkeypatch, capsys)
+    assert text.splitlines()[2:] == [
+        "Wi-Fi devices: 5, weakest first",
+        "  signal  band     node  device",
+        " -81 dBm  2.4 GHz  Süd   [2JCamera",
+        " -67 dBm  5 GHz    West  192.0.2.23",
+        " -50 dBm  5 GHz    Nord  Laptop",
+        " unknown  2.4 GHz  West  Plug",
+        " unknown  2.4 GHz  West  (unknown)",
+        "",
+        "Wired devices: 5",
+    ]
+    assert "\x1b" not in text and "\r" not in text
+
+
+def test_clients_without_names_and_addresses(
+    cli_router: FakeRouter,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    cli_router.extra_hosts = DEVICES
+    text = run_clients(monkeypatch, capsys, "--no-names")
+    assert " -81 dBm  2.4 GHz  node 2  1" in text
+    assert " -50 dBm  5 GHz    node 1  3" in text
+    for private in ("Nord", "Süd", "West", "Laptop", "Plug", "Camera", "192.0.2."):
+        assert private not in text
+
+
+def test_clients_without_any_wifi_device(
+    cli_router: FakeRouter,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    text = run_clients(monkeypatch, capsys)
+    assert "Wi-Fi devices: 0" in text
+    assert "signal" not in text
+    assert "Wired devices: 5" in text
+
+
+def test_no_names_is_refused_for_other_actions(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    argv = ["tenda_probe.py", "probe", HOST, "--no-names"]
+    monkeypatch.setattr(sys, "argv", argv)
+    with pytest.raises(SystemExit):
+        tenda_probe.main()
+    assert "only applies to 'clients'" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("action", ["hello", "probe", "clients"])
 def test_runs_as_a_script_without_home_assistant(
     router: FakeRouter, action: str
 ) -> None:
@@ -144,5 +221,9 @@ def test_runs_as_a_script_without_home_assistant(
         check=False,
     )
     assert (result.returncode, result.stderr) == (0, "")
-    expected = "GET_STA: status=0" if action == "hello" else "3 nodes, 5 clients"
-    assert expected in result.stdout
+    expected = {
+        "hello": "GET_STA: status=0",
+        "probe": "3 nodes, 5 clients",
+        "clients": "Wired devices: 5",
+    }
+    assert expected[action] in result.stdout

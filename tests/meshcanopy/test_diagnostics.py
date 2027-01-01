@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from unittest.mock import patch
 
-from fake_router import GOOD_TOKEN, NEW_TOKEN, FakeRouter
+from fake_router import GOOD_TOKEN, NEW_TOKEN, FakeRouter, host
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.meshcanopy.diagnostics import async_get_config_entry_diagnostics
@@ -16,6 +16,9 @@ async def test_diagnostics(
     hass: HomeAssistant, router: FakeRouter, entry: MockConfigEntry
 ) -> None:
     router.nodes["west"].online = False
+    router.extra_hosts = [
+        host("SECRET-SOUTH", 1, -80, "Private-Phone", "192.0.2.60")
+    ]
     await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
     result = await async_get_config_entry_diagnostics(hass, entry)
@@ -23,7 +26,7 @@ async def test_diagnostics(
     firmware = "V1.0.0.44(13433)"
     assert result == {
         "driver": "tenda_nova",
-        "version": "0.3.0",
+        "version": "0.4.0",
         "last_update_ok": True,
         "error": None,
         "nodes": [
@@ -36,6 +39,8 @@ async def test_diagnostics(
                 "clients": 3,
                 "clients_wifi": 0,
                 "clients_wired": 3,
+                "clients_weak": 0,
+                "weakest_signal": None,
             },
             {
                 "node": 2,
@@ -43,9 +48,11 @@ async def test_diagnostics(
                 "main": False,
                 "model": "MW12v1",
                 "firmware": firmware,
-                "clients": 2,
-                "clients_wifi": 0,
+                "clients": 3,
+                "clients_wifi": 1,
                 "clients_wired": 2,
+                "clients_weak": 1,
+                "weakest_signal": -80,
             },
             {
                 "node": 3,
@@ -56,6 +63,8 @@ async def test_diagnostics(
                 "clients": 0,
                 "clients_wifi": 0,
                 "clients_wired": 0,
+                "clients_weak": 0,
+                "weakest_signal": None,
             },
         ],
         "signals_5ghz": {"node 1 -> 2": None, "node 1 -> 3": -50, "node 2 -> 1": None},
@@ -69,6 +78,7 @@ async def test_diagnostics(
         "192.0.2.",
         "Nord",
         "Süd",
+        "Private-Phone",
         entry.title,
     ]
     private += [entry.entry_id, *entry.runtime_data.data]

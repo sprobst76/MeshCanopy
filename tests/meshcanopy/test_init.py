@@ -10,7 +10,7 @@ import threading
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from fake_router import GOOD_TOKEN, FakeNode, FakeRouter
+from fake_router import GOOD_TOKEN, FakeNode, FakeRouter, host
 from freezegun import api as freezegun_api
 from freezegun.api import FrozenDateTimeFactory
 import pytest
@@ -76,6 +76,12 @@ async def test_entities(
         "sensor.nord_wired_clients": "3",
         "sensor.sud_wired_clients": "2",
         "sensor.west_wired_clients": "0",
+        "sensor.nord_weak_wi_fi_clients": "0",
+        "sensor.sud_weak_wi_fi_clients": "0",
+        "sensor.west_weak_wi_fi_clients": "0",
+        "sensor.nord_weakest_wi_fi_signal": "unknown",
+        "sensor.sud_weakest_wi_fi_signal": "unknown",
+        "sensor.west_weakest_wi_fi_signal": "unknown",
         "sensor.nord_ip_address": "192.0.2.1",
         "sensor.sud_ip_address": "192.0.2.2",
         "sensor.west_ip_address": "192.0.2.3",
@@ -104,6 +110,47 @@ async def test_german_names(
     state = hass.states.get("sensor.west_funkreichweite_zu_nord_5_ghz")
     assert state.name == "West Funkreichweite zu Nord (5 GHz)"
     assert hass.states.get("sensor.sud_clients").name == "Süd Clients"
+    weak = hass.states.get("sensor.sud_schwache_wlan_clients")
+    assert weak.name == "Süd Schwache WLAN-Clients"
+    weakest = hass.states.get("sensor.sud_schwachstes_wlan_signal")
+    assert weakest.name == "Süd Schwächstes WLAN-Signal"
+
+
+@pytest.mark.parametrize(
+    ("signals", "weak", "weakest"),
+    [
+        ([-74], "0", "-74"),
+        ([-75], "1", "-75"),
+        ([-76], "1", "-76"),
+        ([-50, -80, -75], "2", "-80"),
+        # One usable reading is enough.
+        ([None, -60], "0", "-60"),
+        # Without any, zero weak clients would be a false all-clear.
+        ([None, 0, 5], "unknown", "unknown"),
+        ([], "0", "unknown"),
+    ],
+)
+async def test_weak_wifi_clients(
+    hass: HomeAssistant,
+    router: FakeRouter,
+    entry: MockConfigEntry,
+    signals: list[int | None],
+    weak: str,
+    weakest: str,
+) -> None:
+    router.extra_hosts = [host("SECRET-WEST", 1, signal) for signal in signals]
+    # Neither wired nor unknown connections count, and mesh nodes are no clients.
+    router.extra_hosts += [
+        host("SECRET-WEST", 0, -90),
+        host("SECRET-WEST", 7, -90),
+        host("SECRET-WEST", 2, -90, ip=router.nodes["main"].ip),
+    ]
+    await setup(hass, entry)
+    assert hass.states.get("sensor.west_weak_wi_fi_clients").state == weak
+    state = hass.states.get("sensor.west_weakest_wi_fi_signal")
+    assert state.state == weakest
+    assert state.attributes["unit_of_measurement"] == "dBm"
+    assert state.attributes["state_class"] == "measurement"
 
 
 async def test_no_secrets_outside_the_config_entry(
@@ -113,7 +160,9 @@ async def test_no_secrets_outside_the_config_entry(
     caplog: pytest.LogCaptureFixture,
 ) -> None:
     caplog.set_level(logging.DEBUG)
+    router.extra_hosts = [host("SECRET-WEST", 2, -80, "Private-Phone", "192.0.2.50")]
     await setup(hass, entry)
+    assert entry.runtime_data.data[WEST[1]].client_list[0].name == "Private-Phone"
     router.token = "ef" * 16
     await refresh(hass, entry)
     visible = [
@@ -121,12 +170,13 @@ async def test_no_secrets_outside_the_config_entry(
         str([state.as_dict() for state in hass.states.async_all()]),
         str(er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id)),
         str(dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)),
+        str([dict(state.attributes) for state in hass.states.async_all()]),
         str(entry.runtime_data.data),
         entry.title + entry.unique_id,
     ]
     for text in visible:
-        assert "SECRET" not in text
-        assert GOOD_TOKEN not in text
+        for private in ("SECRET", GOOD_TOKEN, "Private-Phone", "192.0.2.50"):
+            assert private not in text
 
 
 @pytest.mark.usefixtures("enable_all_entities")
@@ -137,7 +187,14 @@ async def test_node_goes_offline_and_returns(
     router.nodes["west"].online = False
     await refresh(hass, entry)
     assert hass.states.get("binary_sensor.west_connectivity").state == "off"
-    for key in ("clients", "ip_address", "firmware", "radio_reach_to_nord_5_ghz"):
+    for key in (
+        "clients",
+        "weak_wi_fi_clients",
+        "weakest_wi_fi_signal",
+        "ip_address",
+        "firmware",
+        "radio_reach_to_nord_5_ghz",
+    ):
         assert hass.states.get(f"sensor.west_{key}").state == "unavailable"
     # Empty fields of the offline node must not wipe the device.
     assert device(hass, entry).name == "West"

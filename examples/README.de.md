@@ -19,8 +19,8 @@ verfügbar“ und das Blueprint löst nicht aus.
 
 ## Dashboard
 
-[dashboard.de.yaml](dashboard.de.yaml) zeigt je Knoten Status, Clients und IP-Adresse, dazu
-24-Stunden-Verläufe. Es nutzt nur eingebaute Karten.
+[dashboard.de.yaml](dashboard.de.yaml) zeigt je Knoten Status, Clients, schwache Clients, schwächstes Signal und
+IP-Adresse, dazu 24-Stunden-Verläufe, auch das schwächste Signal aller Knoten. Es nutzt nur eingebaute Karten.
 
 1. Unter Entwicklerwerkzeuge → Zustände nach `konnektivitat` suchen und die Namensteile der eigenen
    Knoten notieren. Aus einem Knoten „Café“ wird `cafe`, aus „Raum 1“ wird `raum_1`.
@@ -42,6 +42,8 @@ Systemsprache. Spätere Umbenennungen ändern sie nicht.
 | `sensor.<knoten>_clients_wlan` | `sensor.<knoten>_wi_fi_clients` |
 | `sensor.<knoten>_clients_kabel` | `sensor.<knoten>_wired_clients` |
 | `sensor.<knoten>_ip_adresse` | `sensor.<knoten>_ip_address` |
+| `sensor.<knoten>_schwache_wlan_clients` | `sensor.<knoten>_weak_wi_fi_clients` |
+| `sensor.<knoten>_schwachstes_wlan_signal` | `sensor.<knoten>_weakest_wi_fi_signal` |
 | `sensor.<knoten>_firmware` (standardmäßig deaktiviert) | `sensor.<knoten>_firmware` (standardmäßig deaktiviert) |
 | `sensor.<knoten>_funkreichweite_zu_<nachbar>_5_ghz` | `sensor.<knoten>_radio_reach_to_<nachbar>_5_ghz` |
 
@@ -50,12 +52,15 @@ Systemsprache. Spätere Umbenennungen ändern sie nicht.
 - „Entität nicht gefunden“: ID in den Entwicklerwerkzeugen nachsehen. Funksensoren gibt es nur für
   Paare, die der Router als Nachbarn meldet.
 - Funkreichweite „Unbekannt“ bedeutet, dass der Router 0 meldet. Das ist kein Nachweis für ein Kabel.
+- „Schwach“ heißt -75 dBm oder niedriger. Das ist eine Faustregel, kein vom Router vorgegebener Grenzwert.
+  Schwache Clients zählt die Clients mit höchstens diesem Wert; das schwächste Signal ist der niedrigste Wert des Knotens.
 - Ist ein Knoten offline, sind seine übrigen Sensoren „Nicht verfügbar“.
 
 ## Prüfstand
 
 Automatische Tests prüfen, dass die Dashboards gültiges YAML sind, dass die Integration alle IDs anlegt und
-dass das Blueprint in Home Assistant 2026.10.4 auslöst. Die Darstellung im Browser und der Import über die
+dass das Blueprint in Home Assistant 2026.10.4 auslöst. Im Browser dargestellt wurde nur das englische
+Dashboard, in der Demo mit simulierten Daten. Die Darstellung des deutschen Dashboards und der Import über die
 Adresse wurden nicht geprüft.
 
 ## Quellen

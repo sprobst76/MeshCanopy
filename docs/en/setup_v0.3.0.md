@@ -74,6 +74,7 @@ One device per node, polled every 60 seconds:
 | Entity | Meaning |
 |---|---|
 | Connectivity | Node online. Off if it is reported offline or disappears from the list |
+| Weak Wi-Fi clients, Weakest Wi-Fi signal | Devices at -75 dBm or lower and the lowest value per node, see [find weak spots](weak-spots_v0.4.0.md) |
 | Clients, Wi-Fi clients, Wired clients | Devices at the node according to the router, without the mesh nodes themselves |
 | IP address | as reported by the node |
 | Firmware | as reported by the node. Disabled by default, because the device page shows it anyway |

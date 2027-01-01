@@ -10,6 +10,12 @@
       "clients_wired": {
         "default": "mdi:ethernet"
       },
+      "clients_weak": {
+        "default": "mdi:wifi-strength-1-alert"
+      },
+      "weakest_signal": {
+        "default": "mdi:wifi-strength-1"
+      },
       "ip": {
         "default": "mdi:ip-network"
       },

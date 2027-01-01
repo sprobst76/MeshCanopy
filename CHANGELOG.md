@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.0 (2027-01-01)
+
+### Added
+
+- Per node: sensors "Weak Wi-Fi clients" (signal of -75 dBm or lower) and "Weakest Wi-Fi signal".
+- Command line tool: `clients` lists the Wi-Fi devices, weakest first; `--no-names` anonymises the output.
+- Guide "Find weak spots", dashboard tiles for the new sensors, local demo with screenshot (`tools/demo.py`).
+
 ## 0.3.0 (2027-01-01)
 
 First public release.

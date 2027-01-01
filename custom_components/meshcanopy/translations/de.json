@@ -63,6 +63,13 @@
         "name": "Clients Kabel",
         "unit_of_measurement": "Clients"
       },
+      "clients_weak": {
+        "name": "Schwache WLAN-Clients",
+        "unit_of_measurement": "Clients"
+      },
+      "weakest_signal": {
+        "name": "Schwächstes WLAN-Signal"
+      },
       "ip": {
         "name": "IP-Adresse"
       },

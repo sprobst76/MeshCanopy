@@ -19,7 +19,8 @@ blueprint does not trigger.
 
 ## Dashboard
 
-[dashboard.en.yaml](dashboard.en.yaml) shows status, clients and IP address per node, plus 24-hour histories. It
+[dashboard.en.yaml](dashboard.en.yaml) shows status, clients, weak clients, weakest signal and IP address per node,
+plus 24-hour histories, including the weakest signal of all nodes. It
 uses built-in cards only.
 
 1. Under Developer tools → States, search for `connectivity` and note the name parts of your nodes.
@@ -42,6 +43,8 @@ the system language. Later renames do not change it.
 | `sensor.<node>_wi_fi_clients` | `sensor.<node>_clients_wlan` |
 | `sensor.<node>_wired_clients` | `sensor.<node>_clients_kabel` |
 | `sensor.<node>_ip_address` | `sensor.<node>_ip_adresse` |
+| `sensor.<node>_weak_wi_fi_clients` | `sensor.<node>_schwache_wlan_clients` |
+| `sensor.<node>_weakest_wi_fi_signal` | `sensor.<node>_schwachstes_wlan_signal` |
 | `sensor.<node>_firmware` (disabled by default) | `sensor.<node>_firmware` (disabled by default) |
 | `sensor.<node>_radio_reach_to_<neighbor>_5_ghz` | `sensor.<node>_funkreichweite_zu_<neighbor>_5_ghz` |
 
@@ -50,13 +53,15 @@ the system language. Later renames do not change it.
 - "Entity not found": look up the id in the developer tools. Radio sensors exist only for pairs that the
   router reports as neighbors.
 - Radio reach "Unknown" means that the router reports 0. This is not proof of a cable.
+- "Weak" means -75 dBm or lower. This is a rule of thumb, not a limit set by the router. Weak clients count the
+  clients at that value or lower; the weakest signal is the lowest value of the node.
 - If a node is offline, its other sensors are "Unavailable".
 
 ## Verification status
 
 Automated tests check that the dashboards are valid YAML, that the integration creates all ids, and that the
-blueprint triggers in Home Assistant 2026.10.4. The rendering in a browser and the import by address were not
-checked.
+blueprint triggers in Home Assistant 2026.10.4. Only the English dashboard was rendered in a browser, in the
+demo with simulated data. The German dashboard's rendering and the import by address were not checked.
 
 ## Sources
 

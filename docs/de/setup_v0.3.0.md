@@ -76,6 +76,7 @@ Je Knoten ein Gerät, Abfrage alle 60 Sekunden:
 | Entität | Bedeutung |
 |---|---|
 | Konnektivität | Knoten online. Aus, wenn er offline gemeldet wird oder aus der Liste verschwindet |
+| Schwache WLAN-Clients, Schwächstes WLAN-Signal | Geräte mit höchstens -75 dBm und der niedrigste Wert je Knoten, siehe [Schwachstellen finden](weak-spots_v0.4.0.md) |
 | Clients, Clients WLAN, Clients Kabel | Geräte am Knoten laut Router, ohne die Mesh-Knoten selbst |
 | IP-Adresse | wie vom Knoten gemeldet |
 | Firmware | wie vom Knoten gemeldet. Standardmäßig deaktiviert, weil die Geräteseite sie ohnehin zeigt |

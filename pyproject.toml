@@ -1,6 +1,6 @@
 [project]
 name = "meshcanopy"
-version = "0.3.0"
+version = "0.4.0"
 description = "Read-only Home Assistant integration for mesh Wi-Fi systems, currently Tenda Nova"
 requires-python = ">=3.14.2"
 

@@ -16,6 +16,7 @@ from fake_router import (
     FakeNode,
     FakeRouter,
     field,
+    host,
 )
 import pytest
 
@@ -54,6 +55,16 @@ def test_offline_node_has_empty_values(router: FakeRouter) -> None:
 def test_node_named_after_its_serial_gets_no_name() -> None:
     body = field(1, field(1, "SECRET") + field(3, 1) + field(4, "Nova_SECRET"))
     assert tenda.parse_nodes(body, b"")[node_id(b"SECRET")].name is None
+
+
+@pytest.mark.parametrize(
+    "name",
+    ["SECRET-A", "cam_secret-b", "Nova_SECRET-\nB", "x" * 60 + "SECRET-A"],
+)
+def test_client_named_after_a_node_serial_gets_no_name(name: str) -> None:
+    body = field(1, field(1, "SECRET-A")) + field(1, field(1, "SECRET-B"))
+    nodes = tenda.parse_nodes(body, host("SECRET-A", 1, name=name))
+    assert nodes[node_id(b"SECRET-A")].client_list[0].name is None
 
 
 def test_rejected_token(router: FakeRouter) -> None:
@@ -263,3 +274,38 @@ def test_client_counts_skip_mesh_nodes_and_split_by_connection(
     }
     west = nodes["West"]
     assert (west.clients, west.clients_wifi, west.clients_wired) == (3, 2, 1)
+
+
+def test_client_list_has_band_signal_and_hides_name_and_address() -> None:
+    body = field(1, field(1, "SECRET") + field(3, 1) + field(8, "192.0.2.1"))
+    hosts = (
+        host("SECRET", 1, -74, "Phone-A", "192.0.2.50"),
+        host("SECRET", 2, -75, "Tablet\x1b\n-B"),
+        host("SECRET", 2, 0),
+        host("SECRET", 1, 12),
+        host("SECRET", 1),
+        host("SECRET", 0, -60, "Printer"),
+        host("SECRET", 7, -60),
+        # The node itself is not a client.
+        host("SECRET", 1, -90, ip="192.0.2.1"),
+    )
+    node = tenda.parse_nodes(body, b"".join(hosts))[node_id(b"SECRET")]
+
+    assert [(client.band, client.signal) for client in node.client_list] == [
+        ("2.4", -74),
+        ("5", -75),
+        ("5", None),
+        ("2.4", None),
+        ("2.4", None),
+        (None, None),
+        (None, None),
+    ]
+    assert (node.clients, node.clients_wifi, node.clients_wired) == (7, 5, 1)
+    assert [client.name for client in node.client_list[:3]] == [
+        "Phone-A",
+        "Tablet-B",
+        None,
+    ]
+    assert node.client_list[0].ip == "192.0.2.50"
+    for private in ("Phone", "Tablet", "Printer", "192.0.2.50"):
+        assert private not in repr(node)

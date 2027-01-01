@@ -11,3 +11,4 @@
   Statements from tests on a device reduced to general ones.
 - 2027-01-01: 0.3.0 installed with HACS in a real Home Assistant; status updated in READMEs, setup guides and
   `ha-integration.md`.
+- 2027-01-01: 0.4.0: weak-client sensors, `clients` command, guide, demo with screenshot.

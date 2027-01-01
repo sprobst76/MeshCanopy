@@ -34,6 +34,12 @@ views:
           - type: tile
             entity: sensor.node_1_ip_address
             name: IP address
+          - type: tile
+            entity: sensor.node_1_weak_wi_fi_clients
+            name: Weak clients
+          - type: tile
+            entity: sensor.node_1_weakest_wi_fi_signal
+            name: Weakest signal
 
       # Copy this section for every further node.
       - type: grid
@@ -56,6 +62,12 @@ views:
           - type: tile
             entity: sensor.node_2_ip_address
             name: IP address
+          - type: tile
+            entity: sensor.node_2_weak_wi_fi_clients
+            name: Weak clients
+          - type: tile
+            entity: sensor.node_2_weakest_wi_fi_signal
+            name: Weakest signal
 
       - type: grid
         cards:
@@ -77,6 +89,16 @@ views:
               - entity: sensor.node_1_clients
                 name: Node 1
               - entity: sensor.node_2_clients
+                name: Node 2
+          # Weakest signal of all nodes. Weak means -75 dBm or lower (rule of thumb).
+          # Add one entity per further node.
+          - type: history-graph
+            title: Weakest signal
+            hours_to_show: 24
+            entities:
+              - entity: sensor.node_1_weakest_wi_fi_signal
+                name: Node 1
+              - entity: sensor.node_2_weakest_wi_fi_signal
                 name: Node 2
           # Only for node pairs that the router reports as neighbors.
           - type: history-graph

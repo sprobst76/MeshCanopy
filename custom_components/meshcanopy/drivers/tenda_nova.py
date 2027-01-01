@@ -15,7 +15,7 @@ tests on an MW12 with firmware V1.0.0.44(13433). Framing and protobuf
 decoding are in `wire.py`.
 """
 
-from collections import Counter
+from collections import Counter, defaultdict
 from collections.abc import Iterator
 from contextlib import contextmanager
 import hashlib
@@ -28,6 +28,7 @@ from .base import (
     MAX_TEXT,
     MeshAddressError,
     MeshAuthError,
+    MeshClient,
     MeshConnectionError,
     MeshNode,
     MeshProtocolError,
@@ -105,13 +106,26 @@ class _Message:
         return [_Message(blob) for blob in self._blobs.get(number, [])]
 
 
+def _printable(raw: bytes) -> str:
+    """Decode a string without control and formatting characters."""
+    return "".join(c for c in raw.decode("utf-8", "replace") if c.isprintable())
+
+
 def _clean(raw: bytes) -> str | None:
     """Decode a string from the router for logs, terminals and the UI.
 
     Control and formatting characters are dropped and the length is limited.
     """
-    text = "".join(c for c in raw.decode("utf-8", "replace") if c.isprintable())
-    return text.strip()[:MAX_TEXT] or None
+    return _printable(raw).strip()[:MAX_TEXT] or None
+
+
+def _name(message: _Message, number: int, serials: set[str]) -> str | None:
+    """Return a node or client name, unless it gives away a node serial number."""
+    # Search the whole string: the length limit could cut a serial in half.
+    full = _printable(message.blob(number)).casefold()
+    if any(serial in full for serial in serials):
+        return None
+    return message.text(number)
 
 
 def _rssi(value: int) -> int | None:
@@ -123,31 +137,37 @@ def _rssi(value: int) -> int | None:
     return value if -128 <= value < 0 else None
 
 
-def _count_clients(
-    nodes: list[_Message], hosts: list[_Message]
-) -> tuple[Counter[bytes], Counter[bytes], Counter[bytes]]:
-    """Count (all, Wi-Fi, wired) client entries per node serial.
+def _clients(
+    nodes: list[_Message], hosts: list[_Message], serials: set[str]
+) -> tuple[dict[bytes, list[MeshClient]], Counter[bytes]]:
+    """Return the client entries and the number of wired ones per node serial.
 
     The router also lists mesh nodes as clients of other nodes; those are skipped.
-    Host field 3 is the connection: 0 (or omitted) wired, 1 2.4 GHz, 2 5 GHz.
+    Host fields: 1 IP, 2 MAC, 3 connection (0 or omitted wired, 1 2.4 GHz,
+    2 5 GHz), 4 node serial, 9 RSSI, 10 host name.
     """
     node_ips = {ip for node in nodes if (ip := node.text(8))}
     node_macs = {mac.lower() for node in nodes if (mac := node.text(9))}
 
-    total: Counter[bytes] = Counter()
-    wifi: Counter[bytes] = Counter()
+    clients: defaultdict[bytes, list[MeshClient]] = defaultdict(list)
     wired: Counter[bytes] = Counter()
     for host in hosts:
         if host.text(1) in node_ips or (host.text(2) or "").lower() in node_macs:
             continue
         serial = host.blob(4)
-        total[serial] += 1
         connection = host.number(3)
+        band = {1: "2.4", 2: "5"}.get(connection)
         if connection == 0:
             wired[serial] += 1
-        elif connection in (1, 2):
-            wifi[serial] += 1
-    return total, wifi, wired
+        clients[serial].append(
+            MeshClient(
+                name=_name(host, 10, serials),
+                ip=host.text(1),
+                band=band,
+                signal=_rssi(host.number(9)) if band else None,
+            )
+        )
+    return clients, wired
 
 
 def _signals(node: _Message) -> dict[str, int | None]:
@@ -167,16 +187,21 @@ def parse_nodes(node_body: bytes, host_body: bytes) -> dict[str, MeshNode]:
         records = _Message(node_body).messages(1)
         if len(records) > MAX_NODES:
             raise MeshProtocolError("router returned too many nodes")
-        clients, wifi, wired = _count_clients(records, _Message(host_body).messages(1))
+        serials = {
+            serial.casefold()
+            for record in records
+            if (serial := _clean(record.blob(1)))
+        }
+        hosts = _Message(host_body).messages(1)
+        clients, wired = _clients(records, hosts, serials)
         nodes: dict[str, MeshNode] = {}
         for record in records:
             serial = record.blob(1)
             if not serial:
                 continue
-            name = record.text(4)
             # Unnamed nodes may report a name that contains their serial number.
-            if name and (_clean(serial) or "") in name:
-                name = None
+            name = _name(record, 4, serials)
+            own = tuple(clients.get(serial, ()))
             node = MeshNode(
                 id=node_id(serial),
                 online=record.number(3) == 1,
@@ -185,10 +210,11 @@ def parse_nodes(node_body: bytes, host_body: bytes) -> dict[str, MeshNode]:
                 model=record.text(6),
                 firmware=record.text(7),
                 ip=record.text(8),
-                clients=clients[serial],
-                clients_wifi=wifi[serial],
+                clients=len(own),
+                clients_wifi=sum(client.band is not None for client in own),
                 clients_wired=wired[serial],
                 signals_5ghz=_signals(record),
+                client_list=own,
             )
             nodes[node.id] = node
     if not nodes:

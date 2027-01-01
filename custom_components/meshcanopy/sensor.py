@@ -15,6 +15,7 @@ from homeassistant.const import SIGNAL_STRENGTH_DECIBELS_MILLIWATT, EntityCatego
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
+from .const import WEAK_SIGNAL
 from .coordinator import MeshConfigEntry, MeshCoordinator
 from .drivers.base import MeshNode
 from .entity import MeshEntity, async_track_entities
@@ -28,6 +29,30 @@ class MeshSensorDescription(SensorEntityDescription):
     """Describes a sensor that reads one field of a node."""
 
     value: Callable[[MeshNode], str | int | None]
+
+
+def _wifi_signals(node: MeshNode) -> list[int] | None:
+    """Return the measured signals of the node's Wi-Fi clients.
+
+    None if there are Wi-Fi clients but not one reading: zero weak clients would
+    then be a false all-clear.
+    """
+    wifi = [client for client in node.client_list if client.band is not None]
+    signals = [client.signal for client in wifi if client.signal is not None]
+    return None if wifi and not signals else signals
+
+
+def weak_clients(node: MeshNode) -> int | None:
+    """Return the number of Wi-Fi clients with a weak signal."""
+    signals = _wifi_signals(node)
+    if signals is None:
+        return None
+    return sum(signal <= WEAK_SIGNAL for signal in signals)
+
+
+def weakest_signal(node: MeshNode) -> int | None:
+    """Return the lowest signal of a Wi-Fi client in dBm."""
+    return min(_wifi_signals(node) or (), default=None)
 
 
 SENSORS = (
@@ -48,6 +73,20 @@ SENSORS = (
         translation_key="clients_wired",
         state_class=SensorStateClass.MEASUREMENT,
         value=lambda node: node.clients_wired,
+    ),
+    MeshSensorDescription(
+        key="clients_weak",
+        translation_key="clients_weak",
+        state_class=SensorStateClass.MEASUREMENT,
+        value=weak_clients,
+    ),
+    MeshSensorDescription(
+        key="weakest_signal",
+        translation_key="weakest_signal",
+        device_class=SensorDeviceClass.SIGNAL_STRENGTH,
+        native_unit_of_measurement=SIGNAL_STRENGTH_DECIBELS_MILLIWATT,
+        state_class=SensorStateClass.MEASUREMENT,
+        value=weakest_signal,
     ),
     MeshSensorDescription(
         key="ip",

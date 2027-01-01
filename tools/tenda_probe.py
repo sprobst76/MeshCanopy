@@ -4,10 +4,12 @@
   extract CAPTURE   pull login token(s) out of a PCAPdroid capture into .env
   hello HOST        unauthenticated handshake (GET_STA) only
   probe HOST        log in, then list mesh nodes and client counts
+  clients HOST      log in, then list Wi-Fi devices, weakest signal first
 
 Tokens are read from TENDA_TOKENS (environment or .env) and are never printed.
 Serial numbers are never printed either. The output does contain node names and
-local IP addresses.
+local IP addresses, and that of 'clients' device names. With --no-names,
+'clients' prints numbers instead of names and no addresses.
 
 HOST must be a literal local IP address: the protocol is unencrypted and does
 not authenticate the router, so whatever answers there receives the tokens.
@@ -96,8 +98,8 @@ def load_tokens(env_file: Path) -> list[str]:
     return tokens
 
 
-def probe(host: str, tokens: list[str]) -> None:
-    """Report the mesh, trying each token on a fresh connection."""
+def fetch(host: str, tokens: list[str]) -> dict[str, MeshNode]:
+    """Read the mesh, trying each token on a fresh connection."""
     for number, token in enumerate(tokens, 1):
         label = f"token {number}/{len(tokens)}"
         try:
@@ -106,9 +108,37 @@ def probe(host: str, tokens: list[str]) -> None:
             print(f"{label}: {error}")
         else:
             print(f"{label}: accepted")
-            report(nodes)
-            return
+            return nodes
     raise ProbeError("could not read the mesh with any token")
+
+
+def probe(host: str, tokens: list[str]) -> None:
+    """Report the mesh."""
+    report(fetch(host, tokens))
+
+
+def report_clients(nodes: dict[str, MeshNode], *, names: bool = True) -> None:
+    """Print the Wi-Fi devices, weakest first, and the number of wired ones.
+
+    Without names, nodes and devices are numbered and no address is printed.
+    """
+    rows = []
+    for number, node in enumerate(nodes.values(), 1):
+        label = (node.name or "(unnamed)") if names else f"node {number}"
+        rows += [(client, label) for client in node.client_list if client.band]
+    # Devices without a reading go last.
+    rows.sort(key=lambda row: (row[0].signal is None, row[0].signal or 0))
+
+    print(f"\nWi-Fi devices: {len(rows)}, weakest first")
+    if rows:
+        width = max(len("node"), *(len(label) for _, label in rows))
+        print(f"{'signal':>8}  band     {'node':<{width}}  device")
+    for number, (client, label) in enumerate(rows, 1):
+        signal = "unknown" if client.signal is None else f"{client.signal} dBm"
+        device = (client.name or client.ip or "(unknown)") if names else number
+        band = f"{client.band} GHz"
+        print(f"{signal:>8}  {band:<7}  {label:<{width}}  {device}")
+    print(f"\nWired devices: {sum(node.clients_wired for node in nodes.values())}")
 
 
 def report(nodes: dict[str, MeshNode]) -> None:
@@ -132,9 +162,17 @@ def main() -> int:
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
-    parser.add_argument("action", choices=("extract", "hello", "probe"))
+    parser.add_argument("action", choices=("extract", "hello", "probe", "clients"))
     parser.add_argument("target", help="capture file (extract) or router IP")
+    parser.add_argument(
+        "--no-names",
+        action="store_true",
+        help="clients: numbers instead of names, no addresses",
+    )
     args = parser.parse_args()
+    # Ignoring it would suggest that the other output is anonymous.
+    if args.no_names and args.action != "clients":
+        parser.error("--no-names only applies to 'clients'")
     try:
         if args.action == "extract":
             tokens = find_tokens(Path(args.target).read_bytes())
@@ -144,8 +182,11 @@ def main() -> int:
             print(f"{len(tokens)} token(s) saved to {ENV_FILE}")
         elif args.action == "hello":
             print(f"GET_STA: status={tenda_nova.hello(args.target)}")
-        else:
+        elif args.action == "probe":
             probe(args.target, load_tokens(ENV_FILE))
+        else:
+            nodes = fetch(args.target, load_tokens(ENV_FILE))
+            report_clients(nodes, names=not args.no_names)
     except (ProbeError, MeshError, OSError, UnicodeError) as error:
         print(f"ERROR: {error}", file=sys.stderr)
         return 1

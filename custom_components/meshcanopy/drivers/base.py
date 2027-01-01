@@ -1,6 +1,6 @@
 """What every mesh driver has in common: errors, node data, limits and the address check."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 import ipaddress
 from typing import Protocol
 
@@ -50,6 +50,22 @@ class MeshProtocolError(MeshError):
 
 
 @dataclass(frozen=True, slots=True)
+class MeshClient:
+    """One client entry of the router.
+
+    Name and address identify people, so they stay out of `repr` and with it out
+    of logs and error messages.
+    """
+
+    name: str | None = field(repr=False)
+    ip: str | None = field(repr=False)
+    # "2.4" or "5" for Wi-Fi, None if wired or unknown.
+    band: str | None
+    # RSSI in dBm, None without a usable reading.
+    signal: int | None
+
+
+@dataclass(frozen=True, slots=True)
 class MeshNode:
     """State of one mesh node. Offline nodes may report empty fields (None here)."""
 
@@ -68,6 +84,8 @@ class MeshNode:
     clients_wired: int
     # Neighbor node id -> RSSI in dBm, None if there is no usable reading.
     signals_5ghz: dict[str, int | None]
+    # The entries counted in `clients`.
+    client_list: tuple[MeshClient, ...] = ()
 
 
 class MeshDriver(Protocol):
