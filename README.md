@@ -21,7 +21,7 @@ hardware.
 |---|---|
 | Automated tests | Home Assistant 2026.10.4 and a simulated router |
 | Version 0.3.0 on a real MW12, firmware V1.0.0.44(13433) | Command line tool only (`hello`, `probe`) |
-| Version 0.3.0 in a real Home Assistant | **Not tested yet** |
+| Version 0.3.0 in a real Home Assistant (2026.12.4) with a real MW12 | Installed with HACS: setup, sensors, reconfiguration and diagnostics worked. Blueprint and long-term operation not tested |
 | Version 0.1.0 in a real Home Assistant (2026.12.4) with a real MW12 | Worked |
 | Other Tenda Nova models, other firmware | Unknown, [reports](https://github.com/sprobst76/MeshCanopy/issues) are welcome |
 

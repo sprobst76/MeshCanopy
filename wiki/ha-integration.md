@@ -14,8 +14,12 @@
   blueprint.
 - **Observed:** The command line tool of 0.3.0 (`hello`, `probe`) works with an MW12, firmware V1.0.0.44(13433).
 - **Observed:** 0.1.0 worked with a real MW12 in Home Assistant 2026.12.4 and reported a failed node.
-- Not checked: 0.2.0 to 0.3.0 in a real Home Assistant, long-term operation, influence on the Tenda app when open
-  at the same time, the dialogs and dashboards in a browser.
+- **Observed:** 0.3.0, installed as a HACS custom repository in Home Assistant 2026.12.4 with an MW12: setup,
+  sensors, firmware disabled by default, reconfiguration without entering the token, diagnostics without token,
+  addresses, names and ids in the `data` part, no log entry shortly after setup.
+- Radio reach entities exist only for neighbors the router reports.
+- Not checked: blueprint, node failure with 0.3.0, long-term operation, influence on the Tenda app when open at
+  the same time, the icon and dashboards in a browser.
 
 ## Structure
 

@@ -7,9 +7,8 @@ Tenda cloud. It sends only login and read commands and changes nothing on the ro
 
 ## Requirements
 
-- Home Assistant 2026.10 or later. The automated tests use 2026.10.4 and a simulated router. Version 0.3.0 has
-  not run in a real Home Assistant yet; version 0.1.0 ran in 2026.12.4 with an MW12 on firmware
-  V1.0.0.44(13433).
+- Home Assistant 2026.10 or later. The automated tests use 2026.10.4 and a simulated router. Version 0.3.0 also
+  ran in 2026.12.4 with an MW12 on firmware V1.0.0.44(13433).
 - Home Assistant reaches the main node (`<IP>`, look it up in the Tenda app or the router) on TCP 9000.
 - A captured login token, see [token-capture_v1.2.md](token-capture_v1.2.md).
 - Recommended: assign the main node a fixed IP in the router.

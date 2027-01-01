@@ -8,8 +8,7 @@ ohne Tenda-Cloud. Sie sendet nur Anmelde- und Lesebefehle und ändert nichts am 
 ## Voraussetzungen
 
 - Home Assistant ab 2026.10. Die automatischen Tests nutzen 2026.10.4 und einen simulierten Router. Version
-  0.3.0 lief noch nicht in einem echten Home Assistant; Version 0.1.0 lief in 2026.12.4 mit einem MW12,
-  Firmware V1.0.0.44(13433).
+  0.3.0 lief außerdem in 2026.12.4 mit einem MW12, Firmware V1.0.0.44(13433).
 - Home Assistant erreicht den Hauptknoten (`<IP>`, in der Tenda-App oder im Router nachsehen) auf TCP 9000.
 - Ein mitgeschnittener Login-Token, siehe [token-capture_v1.2.md](token-capture_v1.2.md).
 - Empfohlen: dem Hauptknoten im Router eine feste IP zuweisen.
