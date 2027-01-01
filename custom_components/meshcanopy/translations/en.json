@@ -1,0 +1,77 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "description": "Connects to a Tenda Nova mesh over the local network. Only reads data, never changes settings.",
+        "data": {
+          "host": "IP address of the main node",
+          "token": "Login token"
+        },
+        "data_description": {
+          "host": "The node that answers on TCP port 9000. Only a local IP address is accepted, because the token is sent there unencrypted.",
+          "token": "32 hex characters captured from the Tenda app. A capture can yield two tokens of which only one works."
+        }
+      },
+      "reauth_confirm": {
+        "title": "New login token required",
+        "description": "The router at {host} rejected the stored token. This can happen after a firmware update. Capture a new token and enter it here.",
+        "data": {
+          "token": "Login token"
+        },
+        "data_description": {
+          "token": "32 hex characters captured from the Tenda app."
+        }
+      },
+      "reconfigure": {
+        "title": "Change address or token",
+        "description": "Only the mesh that is already set up is accepted. For another mesh, add a new entry.",
+        "data": {
+          "host": "IP address of the main node",
+          "token": "New login token (optional)"
+        },
+        "data_description": {
+          "host": "Only a local IP address is accepted, because the token is sent there unencrypted.",
+          "token": "Leave empty to keep the stored token."
+        }
+      }
+    },
+    "error": {
+      "invalid_host": "The address must be a local IP address, not a name or a public address.",
+      "cannot_connect": "The router is unreachable or did not answer in time.",
+      "unsupported_response": "The device answered in an unexpected way. It may not be the main node, or the model or firmware is not supported.",
+      "invalid_auth": "The router rejected this token. If your capture yielded two tokens, try the other one.",
+      "invalid_token_format": "The token must be exactly 32 hex characters (0-9, a-f)."
+    },
+    "abort": {
+      "already_configured": "This mesh is already configured.",
+      "reauth_successful": "The new token was saved.",
+      "reconfigure_successful": "The changes were saved.",
+      "unique_id_mismatch": "A different mesh answered at this address. Nothing was changed."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "clients": {
+        "name": "Clients",
+        "unit_of_measurement": "clients"
+      },
+      "clients_wifi": {
+        "name": "Wi-Fi clients",
+        "unit_of_measurement": "clients"
+      },
+      "clients_wired": {
+        "name": "Wired clients",
+        "unit_of_measurement": "clients"
+      },
+      "ip": {
+        "name": "IP address"
+      },
+      "firmware": {
+        "name": "Firmware"
+      },
+      "signal_5ghz": {
+        "name": "Radio reach to {neighbor} (5 GHz)"
+      }
+    }
+  }
+}

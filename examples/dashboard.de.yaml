@@ -1,0 +1,89 @@
+# Start-Dashboard (v1.1, 2027-01-01), für MeshCanopy ab 0.3.0
+# Nur eingebaute Karten, kein HACS nötig. Anleitung: examples/README.de.md
+#
+# Platzhalter, vor dem Einfügen per Suchen und Ersetzen anpassen:
+#   knoten_1, knoten_2   Namensteil der Entitäts-IDs (Kleinbuchstaben, z. B. mein_zimmer)
+#   Knoten 1, Knoten 2   Anzeigename
+# Die IDs gelten für ein deutschsprachiges Home Assistant, sonst dashboard.en.yaml nutzen.
+
+title: Mesh
+views:
+  - title: Mesh
+    path: mesh
+    icon: mdi:router-wireless
+    type: sections
+    max_columns: 3
+    sections:
+      - type: grid
+        cards:
+          - type: heading
+            heading: Knoten 1
+            icon: mdi:router-wireless
+          - type: tile
+            entity: binary_sensor.knoten_1_konnektivitat
+            name: Status
+          - type: tile
+            entity: sensor.knoten_1_clients
+            name: Clients
+          - type: tile
+            entity: sensor.knoten_1_clients_wlan
+            name: WLAN
+          - type: tile
+            entity: sensor.knoten_1_clients_kabel
+            name: Kabel
+          - type: tile
+            entity: sensor.knoten_1_ip_adresse
+            name: IP-Adresse
+
+      # Diesen Abschnitt für jeden weiteren Knoten kopieren.
+      - type: grid
+        cards:
+          - type: heading
+            heading: Knoten 2
+            icon: mdi:router-wireless
+          - type: tile
+            entity: binary_sensor.knoten_2_konnektivitat
+            name: Status
+          - type: tile
+            entity: sensor.knoten_2_clients
+            name: Clients
+          - type: tile
+            entity: sensor.knoten_2_clients_wlan
+            name: WLAN
+          - type: tile
+            entity: sensor.knoten_2_clients_kabel
+            name: Kabel
+          - type: tile
+            entity: sensor.knoten_2_ip_adresse
+            name: IP-Adresse
+
+      - type: grid
+        cards:
+          - type: heading
+            heading: Verlauf
+            icon: mdi:chart-line
+          - type: history-graph
+            title: Online-Status
+            hours_to_show: 24
+            entities:
+              - entity: binary_sensor.knoten_1_konnektivitat
+                name: Knoten 1
+              - entity: binary_sensor.knoten_2_konnektivitat
+                name: Knoten 2
+          - type: history-graph
+            title: Clients
+            hours_to_show: 24
+            entities:
+              - entity: sensor.knoten_1_clients
+                name: Knoten 1
+              - entity: sensor.knoten_2_clients
+                name: Knoten 2
+          # Nur für Knotenpaare, die der Router als Nachbarn meldet.
+          - type: history-graph
+            title: 5-GHz-Funkreichweite (dBm)
+            hours_to_show: 24
+            entities:
+              - entity: sensor.knoten_1_funkreichweite_zu_knoten_2_5_ghz
+                name: Knoten 1 zu Knoten 2
+              - entity: sensor.knoten_2_funkreichweite_zu_knoten_1_5_ghz
+                name: Knoten 2 zu Knoten 1

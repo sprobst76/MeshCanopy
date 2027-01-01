@@ -1,0 +1,24 @@
+{
+  "entity": {
+    "sensor": {
+      "clients": {
+        "default": "mdi:devices"
+      },
+      "clients_wifi": {
+        "default": "mdi:wifi"
+      },
+      "clients_wired": {
+        "default": "mdi:ethernet"
+      },
+      "ip": {
+        "default": "mdi:ip-network"
+      },
+      "firmware": {
+        "default": "mdi:chip"
+      },
+      "signal_5ghz": {
+        "default": "mdi:access-point-network"
+      }
+    }
+  }
+}

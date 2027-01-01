@@ -1,0 +1,77 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "description": "Verbindet sich über das lokale Netz mit einem Tenda-Nova-Mesh. Liest nur Daten und ändert keine Einstellungen.",
+        "data": {
+          "host": "IP-Adresse des Hauptknotens",
+          "token": "Login-Token"
+        },
+        "data_description": {
+          "host": "Der Knoten, der auf TCP-Port 9000 antwortet. Nur eine lokale IP-Adresse ist erlaubt, weil der Token unverschlüsselt dorthin gesendet wird.",
+          "token": "32 Hex-Zeichen aus dem Mitschnitt der Tenda-App. Ein Mitschnitt kann zwei Tokens liefern, von denen nur einer funktioniert."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Neuer Login-Token nötig",
+        "description": "Der Router unter {host} hat den gespeicherten Token abgelehnt. Das kann nach einem Firmware-Update passieren. Bitte neu mitschneiden und hier eintragen.",
+        "data": {
+          "token": "Login-Token"
+        },
+        "data_description": {
+          "token": "32 Hex-Zeichen aus dem Mitschnitt der Tenda-App."
+        }
+      },
+      "reconfigure": {
+        "title": "Adresse oder Token ändern",
+        "description": "Nur das bereits eingerichtete Mesh wird akzeptiert. Für ein anderes Mesh einen neuen Eintrag hinzufügen.",
+        "data": {
+          "host": "IP-Adresse des Hauptknotens",
+          "token": "Neuer Login-Token (optional)"
+        },
+        "data_description": {
+          "host": "Nur eine lokale IP-Adresse ist erlaubt, weil der Token unverschlüsselt dorthin gesendet wird.",
+          "token": "Leer lassen, um den gespeicherten Token zu behalten."
+        }
+      }
+    },
+    "error": {
+      "invalid_host": "Die Adresse muss eine lokale IP-Adresse sein, kein Name und keine öffentliche Adresse.",
+      "cannot_connect": "Der Router ist nicht erreichbar oder hat nicht rechtzeitig geantwortet.",
+      "unsupported_response": "Das Gerät hat unerwartet geantwortet. Vielleicht ist es nicht der Hauptknoten, oder Modell oder Firmware werden nicht unterstützt.",
+      "invalid_auth": "Der Router hat diesen Token abgelehnt. Falls der Mitschnitt zwei Tokens geliefert hat, den anderen probieren.",
+      "invalid_token_format": "Der Token muss aus genau 32 Hex-Zeichen bestehen (0-9, a-f)."
+    },
+    "abort": {
+      "already_configured": "Dieses Mesh ist bereits eingerichtet.",
+      "reauth_successful": "Der neue Token wurde gespeichert.",
+      "reconfigure_successful": "Die Änderungen wurden gespeichert.",
+      "unique_id_mismatch": "Unter dieser Adresse hat ein anderes Mesh geantwortet. Es wurde nichts geändert."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "clients": {
+        "name": "Clients",
+        "unit_of_measurement": "Clients"
+      },
+      "clients_wifi": {
+        "name": "Clients WLAN",
+        "unit_of_measurement": "Clients"
+      },
+      "clients_wired": {
+        "name": "Clients Kabel",
+        "unit_of_measurement": "Clients"
+      },
+      "ip": {
+        "name": "IP-Adresse"
+      },
+      "firmware": {
+        "name": "Firmware"
+      },
+      "signal_5ghz": {
+        "name": "Funkreichweite zu {neighbor} (5 GHz)"
+      }
+    }
+  }
+}

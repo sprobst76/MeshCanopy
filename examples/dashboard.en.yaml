@@ -1,0 +1,89 @@
+# Starter dashboard (v1.1, 2027-01-01) for MeshCanopy 0.3.0 or later
+# Built-in cards only, no HACS needed. Instructions: examples/README.md
+#
+# Placeholders, replace them before pasting:
+#   node_1, node_2   name part of the entity ids (lower case, e.g. my_room)
+#   Node 1, Node 2   display name
+# The ids match a Home Assistant running in English, for German use dashboard.de.yaml.
+
+title: Mesh
+views:
+  - title: Mesh
+    path: mesh
+    icon: mdi:router-wireless
+    type: sections
+    max_columns: 3
+    sections:
+      - type: grid
+        cards:
+          - type: heading
+            heading: Node 1
+            icon: mdi:router-wireless
+          - type: tile
+            entity: binary_sensor.node_1_connectivity
+            name: Status
+          - type: tile
+            entity: sensor.node_1_clients
+            name: Clients
+          - type: tile
+            entity: sensor.node_1_wi_fi_clients
+            name: Wi-Fi
+          - type: tile
+            entity: sensor.node_1_wired_clients
+            name: Wired
+          - type: tile
+            entity: sensor.node_1_ip_address
+            name: IP address
+
+      # Copy this section for every further node.
+      - type: grid
+        cards:
+          - type: heading
+            heading: Node 2
+            icon: mdi:router-wireless
+          - type: tile
+            entity: binary_sensor.node_2_connectivity
+            name: Status
+          - type: tile
+            entity: sensor.node_2_clients
+            name: Clients
+          - type: tile
+            entity: sensor.node_2_wi_fi_clients
+            name: Wi-Fi
+          - type: tile
+            entity: sensor.node_2_wired_clients
+            name: Wired
+          - type: tile
+            entity: sensor.node_2_ip_address
+            name: IP address
+
+      - type: grid
+        cards:
+          - type: heading
+            heading: History
+            icon: mdi:chart-line
+          - type: history-graph
+            title: Online state
+            hours_to_show: 24
+            entities:
+              - entity: binary_sensor.node_1_connectivity
+                name: Node 1
+              - entity: binary_sensor.node_2_connectivity
+                name: Node 2
+          - type: history-graph
+            title: Clients
+            hours_to_show: 24
+            entities:
+              - entity: sensor.node_1_clients
+                name: Node 1
+              - entity: sensor.node_2_clients
+                name: Node 2
+          # Only for node pairs that the router reports as neighbors.
+          - type: history-graph
+            title: 5 GHz radio reach (dBm)
+            hours_to_show: 24
+            entities:
+              - entity: sensor.node_1_radio_reach_to_node_2_5_ghz
+                name: Node 1 to Node 2
+              - entity: sensor.node_2_radio_reach_to_node_1_5_ghz
+                name: Node 2 to Node 1

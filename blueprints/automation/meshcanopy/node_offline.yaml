@@ -1,0 +1,60 @@
+blueprint:
+  name: MeshCanopy - node offline
+  description: >-
+    Runs actions when a mesh node has been offline for a while.
+
+
+    An unreachable main node does not trigger it: then the whole mesh is unavailable, not offline.
+
+
+    Variables for the actions: `{{ node_name }}` (name of the node) and `{{ minutes }}` (waiting time).
+  domain: automation
+  source_url: https://github.com/sprobst76/MeshCanopy/blob/main/blueprints/automation/meshcanopy/node_offline.yaml
+  homeassistant:
+    min_version: 2026.10.0
+  input:
+    nodes:
+      name: Nodes
+      description: The connectivity sensors of the nodes to watch.
+      selector:
+        entity:
+          multiple: true
+          filter:
+            - integration: meshcanopy
+              domain: binary_sensor
+              device_class: connectivity
+    minutes:
+      name: Waiting time
+      description: How long a node must be offline. The state is read once a minute.
+      default: 5
+      selector:
+        number:
+          min: 1
+          max: 120
+          unit_of_measurement: min
+          mode: box
+    actions:
+      name: Actions
+      description: "For example a notification with the message: {{ node_name }} is offline."
+      selector:
+        action:
+
+# Several nodes can fail at the same time.
+mode: parallel
+max: 32
+
+triggers:
+  - trigger: state
+    entity_id: !input nodes
+    to: "off"
+    for:
+      minutes: !input minutes
+
+variables:
+  minutes: !input minutes
+  node_name: >-
+    {{ device_attr(trigger.entity_id, 'name_by_user')
+       or device_attr(trigger.entity_id, 'name')
+       or trigger.entity_id }}
+
+actions: !input actions

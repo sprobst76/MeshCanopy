@@ -1,0 +1,25 @@
+# Home-specific knowledge, kept in its own local repository
+private/
+CLAUDE.local.md
+.claude/
+
+# Credentials and captures
+.env
+.env.*
+*.env
+token*.txt
+session*.json
+secrets.yaml
+*.cap
+*.pcap
+*.pcapng
+*.pcapng.gz
+captures/
+
+# Archives may contain any of the above
+*.zip
+
+__pycache__/
+.venv/
+.pytest_cache/
+.ruff_cache/

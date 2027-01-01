@@ -1,0 +1,55 @@
+name: Device report
+description: MeshCanopy works, or does not work, with a model or firmware.
+labels: [device]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Issues are public. English or German is fine. So far only the MW12 with firmware V1.0.0.44(13433) is tested.
+  - type: input
+    id: model
+    attributes:
+      label: Model
+      description: As printed on the device or shown in the app.
+      placeholder: MW6
+    validations:
+      required: true
+  - type: input
+    id: firmware
+    attributes:
+      label: Firmware
+    validations:
+      required: true
+  - type: dropdown
+    id: result
+    attributes:
+      label: Result
+      options:
+        - Works
+        - Works partly
+        - Login fails
+        - No answer or an unexpected one
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Output of the command line tool
+      description: >-
+        `python3 tools/tenda_probe.py hello <IP>` and `python3 tools/tenda_probe.py probe <IP>`. The output contains
+        your node names and local IP addresses. Replace them before pasting.
+      render: text
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes
+      description: For example the MeshCanopy version, or values that differ from the Tenda app.
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy
+      options:
+        - label: >-
+            This issue contains no tokens, capture files, serial numbers or MAC addresses, and I have replaced node
+            names and IP addresses.
+          required: true

@@ -1,0 +1,19 @@
+# Secret scan in CI: the default rules of gitleaks plus what matters in this project.
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "tenda-login-token"
+description = "Tenda login token"
+regex = '''(?i)token[a-z_]*["']?\s*[:=]\s*["']?([0-9a-f]{32})\b'''
+keywords = ["token"]
+
+[[rules]]
+id = "mac-address"
+description = "MAC address outside the documentation range 00:00:5E:00:53:xx"
+regex = '''(?i)\b[0-9a-f]{2}(?:[:-][0-9a-f]{2}){5}\b'''
+
+[[rules.allowlists]]
+regexTarget = "match"
+regexes = ['''(?i)^00[:-]00[:-]5E[:-]00[:-]53[:-]''']

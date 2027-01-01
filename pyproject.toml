@@ -1,0 +1,38 @@
+[project]
+name = "meshcanopy"
+version = "0.3.0"
+description = "Read-only Home Assistant integration for mesh Wi-Fi systems, currently Tenda Nova"
+requires-python = ">=3.14.2"
+
+[dependency-groups]
+dev = [
+    "pytest-homeassistant-custom-component==0.13.375",
+    "ruff>=0.17.8",
+]
+
+[tool.uv]
+package = false
+# Versions pinned by Home Assistant 2026.10; the test harness patches their internals.
+constraint-dependencies = [
+    "bluetooth-auto-recovery==1.6.4",
+    "habluetooth==7.1.2",
+]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+# "tools" makes the CLI importable.
+pythonpath = [".", "tools"]
+testpaths = ["tests"]
+
+# The CLI and the drivers also run outside Home Assistant on older Python versions.
+[tool.ruff.per-file-target-version]
+"tools/*.py" = "py312"
+"custom_components/meshcanopy/drivers/*.py" = "py312"
+
+[tool.ruff.lint]
+select = ["ASYNC", "B", "E", "F", "I", "SIM", "UP", "W"]
+ignore = ["E501"]
+
+[tool.ruff.lint.isort]
+force-sort-within-sections = true
+known-first-party = ["custom_components", "homeassistant"]
